@@ -17,7 +17,7 @@ OCP pone un coordinador, una cola y dos aprobaciones humanas entre la petición 
 
 ## Vídeo
 
-[▶ Ver la demostración completa (53 s, MP4)](docs/video/orquestador-agentes-ia.mp4)
+[▶ Ver la demostración completa (53 s)](https://ivanmm-profesional.github.io/orquestador-agentes-ia/docs/video/orquestador-agentes-ia.mp4) · [MP4 en el repositorio](docs/video/orquestador-agentes-ia.mp4)
 
 ## Capturas
 
