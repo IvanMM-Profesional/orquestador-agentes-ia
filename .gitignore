@@ -1,0 +1,21 @@
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+
+# Secretos (no deberían existir aquí)
+.env
+.env.*
+*.key
+*.pem
+
+# Material de trabajo que no debe publicarse
+borradores/
+capturas-sin-revisar/
+
+# Lista interna de capturas pendientes (se guarda en PORTFOLIO-INFORME.md)
+docs/capturas/LEEME.md
