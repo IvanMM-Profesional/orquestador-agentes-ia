@@ -1,40 +1,54 @@
-# Orquestador de agentes de IA con supervisión humana
+# OCP · Orquestador de agentes de IA con supervisión humana
 
 > *A self-hosted orchestrator that coordinates several AI agents, with human approval at every step, full change logging and rollback.*
 > *Private codebase; this repository documents the architecture, controls and test results.*
 
+![Demostración: plan propuesto, aprobación humana y cola de tareas](docs/demo.gif)
+
+**Qué problema resuelve**
+
+Los asistentes de IA que cambian archivos suelen trabajar directamente sobre el material real: ves el resultado, no el plan.
+Cuesta saber qué cambió, por qué y con qué modelo, y si ese modelo se queda sin cuota el trabajo se para.
+OCP pone un coordinador, una cola y dos aprobaciones humanas entre la petición y el proyecto.
+
 **Código privado. Demostración disponible bajo petición.**
 
 ---
+
+## Vídeo
+
+[▶ Ver la demostración completa (53 s, MP4)](docs/video/orquestador-agentes-ia.mp4)
+
+## Capturas
+
+| | |
+|---|---|
+| ![Pedir y plan propuesto](docs/capturas/01-pedir-y-plan-propuesto.png) | ![Tarea en marcha](docs/capturas/02-cola-tarea-en-marcha.png) |
+| *Pides con tus palabras y el coordinador propone un plan por pasos; nada se hace hasta que lo apruebas.* | *La tarea aprobada, en marcha en la cola, con sus fases y lo que va haciendo el agente en directo.* |
+| ![Informe para revisar](docs/capturas/03-informe-lista-para-revisar.png) | ![Revisión del cambio](docs/capturas/04-revision-del-cambio-diff.png) |
+| *Al terminar, un informe en lenguaje llano (qué hizo, archivos, pruebas, motor) espera tu revisión.* | *«Ver cambios» enseña el diff exacto antes de tocar el proyecto real.* |
+| ![Dada por buena y registro](docs/capturas/05-dada-por-buena-y-registro.png) | |
+| *Tras «Dar por bueno», el cambio se guarda y la historia de la tarea queda registrada paso a paso.* | |
+
+Capturas y vídeo en modo demostración, con datos inventados y sin llamar a modelos reales: el plan sale de un guion y la ejecución del agente está simulada. El diff, la revisión, «Dar por bueno» y el registro son los reales del panel.
+
+## Cómo funciona
+
+- **Pides con tus palabras**, por escrito o por voz. El coordinador lee el proyecto, sin cambiar nada, y propone un plan.
+- **Supervisión humana 1:** el plan no se ejecuta hasta que lo apruebas («Hazlo ahora» o «Cuando puedas»), o lo editas.
+- **Ejecución aislada:**
+  - la tarea entra en una cola persistente con prioridades;
+  - un agente de código la hace en una rama aparte, pasa las pruebas del proyecto y deja un informe;
+  - se puede seguir en directo y parar.
+- **Supervisión humana 2:** revisas el diff y solo al pulsar «Dar por bueno» se guarda en el proyecto. Cada tarea deja su historia y se puede volver atrás.
+- **Varios motores por papel:** cada papel (coordinador, código, tareas ligeras) tiene un orden de modelos. Si uno se queda sin cuota o sin sesión, pasa al siguiente y avisa.
+- **Equipos propios:** servidor propio y uso desde el navegador. Los datos van aparte del código y una guardia de seguridad revisa cada herramienta que usa el agente.
 
 ## Resumen
 
 Sistema propio para delegar tareas a agentes de IA de forma controlada. El usuario describe la tarea con sus palabras, por escrito o por voz, y un agente coordinador prepara un plan. Tras la aprobación del usuario, un agente de trabajo lo ejecuta en una copia aislada del proyecto, y ningún cambio se aplica hasta que el usuario lo da por bueno.
 
 El sistema se ejecuta en un servidor propio siempre encendido y se usa desde el navegador del ordenador o del móvil. Está en uso diario. La versión actual es la 3.1.2.
-
-## Problema
-
-Los asistentes de IA que modifican archivos o ejecutan acciones suelen trabajar directamente sobre el material real. Eso plantea tres problemas:
-
-- **Falta de control previo:** el usuario ve el resultado, no el plan.
-- **Falta de trazabilidad:** es difícil saber qué cambió, por qué y con qué modelo.
-- **Dependencia de un único proveedor:** si el modelo se queda sin cuota o sin sesión, el trabajo se detiene.
-
-## Solución
-
-- **Varios agentes coordinados, con papeles separados:** un coordinador planifica y conversa, un agente de código ejecuta y un agente ligero se ocupa de tareas menores. Cada papel tiene una lista ordenada de modelos. Si el primero no está disponible, el sistema pasa al siguiente y avisa.
-- **Aprobación humana en cada paso:** plan → aprobación → ejecución aislada → revisión del cambio → «dar por bueno». Nada se aplica al material real sin las dos aprobaciones.
-- **Registro y deshacer:**
-  - cada tarea deja su diferencia de cambios (diff);
-  - cada versión del sistema mantiene un registro de cambios de configuración con su instrucción de vuelta atrás;
-  - hay copias de seguridad diarias con retención;
-  - el instalador vuelve atrás solo si una actualización falla.
-- **Ejecución aislada:** los agentes trabajan en una copia o rama aparte, dentro de un entorno restringido, y su salida pasa un filtro antes de llegar al usuario.
-- **Despliegue en servidor propio:**
-  - el coordinador vive en un equipo de bajo consumo siempre encendido;
-  - un equipo de trabajo con GPU se encarga de las tareas pesadas (modelos locales, transcripción de voz) cuando está disponible;
-  - la comunicación entre ambos va por una red privada cifrada.
 
 ## Arquitectura
 
@@ -100,7 +114,7 @@ flowchart LR
 - **Revisión independiente de la versión 3.1.2:** cuatro rondas, hasta no quedar incidencias graves ni medias abiertas.
 - **Informe de cierre por versión:** cada versión se cierra con un informe y un registro de cambios.
 
-## Tecnología
+## Tecnologías
 
 - **Lenguajes:** Python (núcleo y servicios), JavaScript, HTML y CSS (panel), PowerShell y bash (despliegue).
 - **Servicios:** servidor HTTP propio sobre la biblioteca estándar de Python y servicios del sistema en Linux.
@@ -124,6 +138,6 @@ El código es privado. Este repositorio documenta la arquitectura, los controles
 ## Contacto
 
 Iván Miura Márquez · Barcelona
-[LinkedIn](https://www.linkedin.com/in/iv%C3%A1n-miura-m%C3%A1rquez-92314843b) · ivanmiuramarquez@gmail.com
+[LinkedIn](https://www.linkedin.com/in/iv%C3%A1n-miura-m%C3%A1rquez-92314843b) · Más proyectos en [github.com/IvanMM-Profesional](https://github.com/IvanMM-Profesional)
 
 © 2026 Iván Miura Márquez. Todos los derechos reservados.
