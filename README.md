@@ -1,7 +1,7 @@
 # OCP · Orquestador de agentes de IA con supervisión humana
 
-> *A self-hosted orchestrator that coordinates several AI agents, with human approval at every step, full change logging and rollback.*
-> *Private codebase; this repository documents the architecture, controls and test results.*
+> *Orquestador en servidor propio que coordina varios agentes de IA, con aprobación humana en cada paso, registro completo de cambios y vuelta atrás.*
+> *Código privado; este repositorio documenta la arquitectura, los controles y los resultados de las pruebas.*
 
 ![Demostración: plan propuesto, aprobación humana y cola de tareas](docs/demo.gif)
 
@@ -26,11 +26,11 @@ OCP pone un coordinador, una cola y dos aprobaciones humanas entre la petición 
 | ![Pedir y plan propuesto](docs/capturas/01-pedir-y-plan-propuesto.png) | ![Tarea en marcha](docs/capturas/02-cola-tarea-en-marcha.png) |
 | *Pides con tus palabras y el coordinador propone un plan por pasos; nada se hace hasta que lo apruebas.* | *La tarea aprobada, en marcha en la cola, con sus fases y lo que va haciendo el agente en directo.* |
 | ![Informe para revisar](docs/capturas/03-informe-lista-para-revisar.png) | ![Revisión del cambio](docs/capturas/04-revision-del-cambio-diff.png) |
-| *Al terminar, un informe en lenguaje llano (qué hizo, archivos, pruebas, motor) espera tu revisión.* | *«Ver cambios» enseña el diff exacto antes de tocar el proyecto real.* |
+| *Al terminar, un informe en lenguaje llano (qué hizo, archivos, pruebas, motor) espera tu revisión.* | *«Ver cambios» enseña las diferencias exactas antes de tocar el proyecto real.* |
 | ![Dada por buena y registro](docs/capturas/05-dada-por-buena-y-registro.png) | |
 | *Tras «Dar por bueno», el cambio se guarda y la historia de la tarea queda registrada paso a paso.* | |
 
-Capturas y vídeo en modo demostración, con datos inventados y sin llamar a modelos reales: el plan sale de un guion y la ejecución del agente está simulada. El diff, la revisión, «Dar por bueno» y el registro son los reales del panel.
+Capturas y vídeo en modo demostración, con datos inventados y sin llamar a modelos reales: el plan sale de un guion y la ejecución del agente está simulada. Las diferencias, la revisión, «Dar por bueno» y el registro son los reales del panel.
 
 ## Cómo funciona
 
@@ -40,7 +40,7 @@ Capturas y vídeo en modo demostración, con datos inventados y sin llamar a mod
   - la tarea entra en una cola persistente con prioridades;
   - un agente de código la hace en una rama aparte, pasa las pruebas del proyecto y deja un informe;
   - se puede seguir en directo y parar.
-- **Supervisión humana 2:** revisas el diff y solo al pulsar «Dar por bueno» se guarda en el proyecto. Cada tarea deja su historia y se puede volver atrás.
+- **Supervisión humana 2:** revisas las diferencias y solo al pulsar «Dar por bueno» se guarda en el proyecto. Cada tarea deja su historia y se puede volver atrás.
 - **Varios motores por papel:** cada papel (coordinador, código, tareas ligeras) tiene un orden de modelos. Si uno se queda sin cuota o sin sesión, pasa al siguiente y avisa.
 - **Equipos propios:** servidor propio y uso desde el navegador. Los datos van aparte del código y una guardia de seguridad revisa cada herramienta que usa el agente.
 
@@ -63,7 +63,7 @@ flowchart LR
     A1 --> S[Copia aislada<br/>del proyecto]
     A2 --> S
     W --> S
-    S --> R[Revisión del cambio<br/>diff]
+    S --> R[Revisión del cambio<br/>diferencias]
     R --> H{Aprobación<br/>humana}
     H -- Dar por bueno --> M[Proyecto real]
     H -- Rechazar --> D[Descartar]
@@ -89,12 +89,12 @@ flowchart LR
 | Control | Cómo se aplica |
 |---|---|
 | Aprobación del plan | Ninguna tarea se ejecuta sin que el usuario apruebe el plan. |
-| Aprobación del resultado | El cambio se revisa como diferencia (diff) y solo se aplica tras «dar por bueno». |
+| Aprobación del resultado | El cambio se revisa como lista de diferencias y solo se aplica tras «dar por bueno». |
 | Publicación automática | Desactivada por defecto. Las notas que el sistema genera por sí mismo también requieren visto bueno. |
 | Guardias sobre herramientas | Cada uso de herramienta por parte de un agente pasa por un control en dos capas basado en reglas de seguridad configurables. |
 | Archivos protegidos | Los cambios en archivos sensibles del propio sistema solo los aplica una persona, de forma manual. |
 | Aislamiento | Los agentes trabajan en un entorno restringido y su salida se filtra antes de entregarse. |
-| Registro | Hay registros de actividad, el diff de cada tarea y un registro por versión con cada cambio de sistema y su forma de deshacerlo. |
+| Registro | Hay registros de actividad, las diferencias de cada tarea y un registro por versión con cada cambio de sistema y su forma de deshacerlo. |
 | Copias y vuelta atrás | Copias diarias con retención, copia previa a cada actualización y etiquetas de versión en el control de versiones. |
 | Separación de datos | Los datos de uso se guardan aparte del código, con historial propio. |
 
